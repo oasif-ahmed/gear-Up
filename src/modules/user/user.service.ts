@@ -23,6 +23,8 @@ const createUserIntoDB = async (payload: CreateUserPayload) => {
     },
   });
 
+  console.log("FOUND USER:", user);
+
   if (user) {
     throw new AppError("user already Exists.", 409);
   }

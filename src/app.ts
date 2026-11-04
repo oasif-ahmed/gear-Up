@@ -1,5 +1,7 @@
 import express, { Application, Request, Response } from "express";
 import cookieParser from "cookie-parser";
+import cors from "cors";
+import config from "./config/index.js";
 import { userRoutes } from "./modules/user/user.route.js";
 import { authRoute } from "./modules/auth/auth.route.js";
 import { categoryRoute } from "./modules/categories/categories.route.js";
@@ -11,6 +13,7 @@ import { globalErrorHandler } from "./middleware/globalErrorHandler.js";
 import { notFound } from "./middleware/notFound.js";
 import { paymentRoute } from "./modules/payments/payment.route.js";
 import { reviewRoute } from "./modules/reviews/review.route.js";
+import { userController } from "./modules/user/user.controller.js";
 
 const app: Application = express();
 
@@ -22,6 +25,18 @@ app.use(
 );
 
 // middlewares
+app.use(
+  cors({
+    origin: [
+      "http://localhost:3000",
+      "http://localhost:4000",
+      config.app_url,
+    ].filter((origin): origin is string => Boolean(origin)),
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
+  }),
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -32,7 +47,7 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 
-app.use("/api/auth", userRoutes);
+app.use("/api/user", userRoutes);
 app.use("/api/auth", authRoute);
 app.use("/api/admin", categoryRoute);
 app.use("/api/admin", adminRoute);

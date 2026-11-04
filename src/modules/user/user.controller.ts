@@ -22,14 +22,14 @@ const createUser = catchAsync(
 
 const getUserProfile = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
   const userId = req.user?.id;
-  const profile = await userService.getUserProfile(userId as string);
+  const user = await userService.getUserProfile(userId as string);
 
   sendResponse(res, {
     success: true,
     statusCode: httpstatus.OK,
     message: "User profile retrived succesfully!",
     data: {
-      profile
+      user
     }
   })
 })
