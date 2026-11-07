@@ -3,6 +3,7 @@ import { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import { stripe } from "../../lib/stripe.js";
 import { AppError } from "../../utils/AppError.js";
+import config from "../../config/index.js";
 
 const createPayment = async (rentalOrderId: string, customerId: string) => {
   if (!rentalOrderId) {
@@ -104,9 +105,9 @@ const createPayment = async (rentalOrderId: string, customerId: string) => {
     },
 
     success_url:
-      "http://localhost:5173/payment/success?session_id={CHECKOUT_SESSION_ID}",
+      `${config.app_url}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
 
-    cancel_url: "http://localhost:5173/payment/cancel",
+    cancel_url: `${config.app_url}/payment/cancel`,
   });
 
   await prisma.payment.update({

@@ -17,4 +17,5 @@ router.get("/orders", auth(Role.PROVIDER), providerController.getRentalOrders);
 
 router.patch("/orders/:id", auth(Role.PROVIDER), providerController.updateRentalOrderStatus);
 
+
 export const providerRoute = router;
