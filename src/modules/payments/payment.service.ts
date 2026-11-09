@@ -105,9 +105,9 @@ const createPayment = async (rentalOrderId: string, customerId: string) => {
     },
 
     success_url:
-      `${config.app_url}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+      `${config.deploed_url}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
 
-    cancel_url: `${config.app_url}/payment/cancel`,
+    cancel_url: `${config.deploed_url}/payment/cancel`,
   });
 
   await prisma.payment.update({
