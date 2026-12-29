@@ -53,15 +53,19 @@ router.get("/customer-provider-settings/:customerId", async (req, res) => {
       where: { customerId: req.params.customerId },
       orderBy: { createdAt: "desc" },
       include: {
-        gearItem: {
+        items: {
           include: {
-            provider: { select: { email: true } },
+            gearItem: {
+              include: {
+                provider: { select: { email: true } },
+              },
+            },
           },
         },
       },
     });
 
-    const providerEmail = latestOrder?.gearItem?.provider?.email;
+    const providerEmail = latestOrder?.items?.[0]?.gearItem?.provider?.email;
     const record = providerEmail
       ? await prisma.providerSettings.findUnique({ where: { providerId: providerEmail } })
       : await prisma.providerSettings.findUnique({ where: { providerId: "global" } });
