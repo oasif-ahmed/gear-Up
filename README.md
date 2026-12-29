@@ -1,6 +1,6 @@
-# GearUp 🏋️
+# RentGrid — B2B White-Label Rental Platform (Backend)
 
-Backend API for a sports & outdoor gear rental service. Customers rent gear, providers manage inventory and fulfill orders, admins moderate the platform.
+Backend API for **RentGrid**, a B2B white-label rental platform that powers custom rental storefronts for any rental business (cars, cameras, equipment, etc.). Providers list inventory and fulfill orders, customers book and pay via Stripe, and admins manage users, categories, and white-label platform settings.
 
 **Stack:** Node.js + Express 5, TypeScript, PostgreSQL + Prisma 7, JWT auth, Stripe payments, bcrypt.
 

@@ -1,0 +1,7 @@
+model ProviderSettings {
+  id         String   @id @default(uuid())
+  providerId String   @unique
+  settings   Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
