@@ -99,6 +99,25 @@ const deleteGearItem = catchAsync(async (req: Request, res: Response, next: Next
     })
 })
 
+const getMyGearItems = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+    const providerId = req.user?.id;
+
+    if (!providerId) {
+        throw new AppError("Unauthorized! Provider id missing.", 401);
+    }
+
+    const gearItems = await providerService.getMyGearItems(providerId);
+
+    sendResponse(res, {
+        success: true,
+        statusCode: httpstatus.OK,
+        message: "Provider gear items retrieved successfully!",
+        data: {
+            gearItems
+        }
+    })
+});
+
 const getRentalOrders = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
     const providerId = req.user?.id;
     const rentalOrders = await providerService.getRentalOrders(providerId as string);
@@ -144,6 +163,7 @@ const updateRentalOrderStatus = catchAsync(async (req: Request, res: Response, n
 
 export const providerController = {
     createGearItem,
+    getMyGearItems,
     restockGearItem,
     updateGearItem,
     deleteGearItem,

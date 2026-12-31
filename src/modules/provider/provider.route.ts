@@ -7,6 +7,8 @@ const router = Router();
 
 router.post("/gear", auth(Role.PROVIDER), providerController.createGearItem);
 
+router.get("/gear", auth(Role.PROVIDER), providerController.getMyGearItems);
+
 router.put("/gear/:id", auth(Role.PROVIDER), providerController.updateGearItem);
 
 router.delete("/gear/:id", auth(Role.PROVIDER), providerController.deleteGearItem);

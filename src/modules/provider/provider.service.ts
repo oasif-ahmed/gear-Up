@@ -248,6 +248,20 @@ const deleteGearItem = async (itemId: string, providerId: string) => {
   return deletedItem;
 };
 
+const getMyGearItems = async (providerId: string) => {
+  const gearItems = await prisma.gearItem.findMany({
+    where: { providerId },
+    include: {
+      category: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
+  return gearItems;
+};
+
 const getRentalOrders = async (providerId: string) => {
   const orders = await prisma.rentalOrder.findMany({
     where: {
@@ -382,6 +396,7 @@ const updateRentalOrderStatus = async (
 
 export const providerService = {
   createGearItem,
+  getMyGearItems,
   restockGearItem,
   updateGearItem,
   deleteGearItem,
