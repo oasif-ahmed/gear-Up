@@ -1,0 +1,8 @@
+model PlatformSettings {
+  id       String   @id @default("global")
+  settings Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("platform_settings")
+}

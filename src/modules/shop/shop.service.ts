@@ -27,7 +27,6 @@ const ensureUniqueSlug = async (base: string, excludeProviderId?: string) => {
 
 const getAllShops = async () => {
   return prisma.providerShop.findMany({
-    where: { isActive: true },
     select: {
       id: true,
       providerId: true,
@@ -44,62 +43,15 @@ const getAllShops = async () => {
   });
 };
 
-const getShopBySlug = async (slug: string) => {
-  const shop = await prisma.providerShop.findUnique({
-    where: { slug },
-    include: {
-      provider: {
-        select: { id: true, name: true, email: true, role: true, activeStatus: true },
-      },
-    },
-  });
-
-  if (!shop || !shop.isActive) {
-    throw new AppError("Shop not found!", 404);
-  }
-
-  return shop;
-};
-
-const getMyShop = async (providerId: string) => {
-  const shop = await prisma.providerShop.findUnique({
+const getShopByProviderId = async (providerId: string) => {
+  return prisma.providerShop.findUnique({
     where: { providerId },
-  });
-
-  if (!shop) {
-    throw new AppError("Shop not found for this provider!", 404);
-  }
-
-  return shop;
-};
-
-const getActiveShop = async () => {
-  // Prefer explicitly active shop; fall back to most recently updated shop so
-  // admin-saved settings still apply even if isActive wasn't set on older rows.
-  const active = await prisma.providerShop.findFirst({
-    where: { isActive: true },
-    include: {
-      provider: {
-        select: { id: true, name: true, email: true, role: true, activeStatus: true },
-      },
-    },
-    orderBy: { updatedAt: "desc" },
-  });
-  if (active) return active;
-
-  return prisma.providerShop.findFirst({
-    include: {
-      provider: {
-        select: { id: true, name: true, email: true, role: true, activeStatus: true },
-      },
-    },
-    orderBy: { updatedAt: "desc" },
   });
 };
 
 const upsertShopForProvider = async (
   providerId: string,
-  payload: { name?: string; slug?: string; settings?: unknown; isActive?: boolean },
+  payload: { name?: string; slug?: string; settings?: unknown },
 ) => {
   const provider = await prisma.user.findUnique({
     where: { id: providerId },
@@ -125,55 +77,18 @@ const upsertShopForProvider = async (
     providerId,
   );
 
-  const makeActive = payload.isActive ?? true;
+  const settings = (payload.settings ?? existing?.settings ?? {}) as Prisma.InputJsonValue;
 
-  const shop = await prisma.$transaction(async (tx) => {
-    if (makeActive) {
-      await tx.providerShop.updateMany({
-        where: { providerId: { not: providerId }, isActive: true },
-        data: { isActive: false },
-      });
-    }
-
-    return tx.providerShop.upsert({
-      where: { providerId },
-      create: {
-        providerId,
-        name,
-        slug,
-        settings: (payload.settings ?? existing?.settings ?? {}) as Prisma.InputJsonValue,
-        isActive: makeActive,
-      },
-      update: {
-        name,
-        slug,
-        settings: (payload.settings ?? existing?.settings ?? {}) as Prisma.InputJsonValue,
-        isActive: makeActive,
-      },
-    });
+  return prisma.providerShop.upsert({
+    where: { providerId },
+    create: { providerId, name, slug, settings },
+    update: { name, slug, settings },
   });
-
-  return shop;
-};
-
-const getShopGearBySlug = async (slug: string) => {
-  const shop = await getShopBySlug(slug);
-
-  const gearItems = await prisma.gearItem.findMany({
-    where: { providerId: shop.providerId },
-    include: { category: true },
-    orderBy: { createdAt: "desc" },
-  });
-
-  return { shop, gearItems };
 };
 
 export const shopService = {
   getAllShops,
-  getShopBySlug,
-  getMyShop,
-  getActiveShop,
+  getShopByProviderId,
   upsertShopForProvider,
-  getShopGearBySlug,
   toSlug,
 };

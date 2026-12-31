@@ -14,6 +14,7 @@ import { notFound } from "./middleware/notFound.js";
 import { paymentRoute } from "./modules/payments/payment.route.js";
 import { reviewRoute } from "./modules/reviews/review.route.js";
 import { shopRoute } from "./modules/shop/shop.route.js";
+import { platformSettingsRoute } from "./modules/platformSettings/platformSettings.route.js";
 import { userController } from "./modules/user/user.controller.js";
 
 const app: Application = express();
@@ -57,6 +58,7 @@ app.use("/api", gearPublicRoute);
 app.use("/api", rentalOrderRoute);
 app.use("/api", reviewRoute);
 app.use("/api", shopRoute);
+app.use("/api", platformSettingsRoute);
 app.use("/api/payments", paymentRoute);
 
 // 404 for unknown routes
