@@ -10,7 +10,6 @@ model User {
   profile      Profile?
   gearItems    GearItem[]
   reviews      Review[]
-  shop         ProviderShop?
 
   rentalOrders RentalOrder[] @relation("CustomerRentalOrders")
 

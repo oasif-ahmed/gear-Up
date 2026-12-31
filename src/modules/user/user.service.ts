@@ -5,23 +5,6 @@ import config from "../../config/index.js";
 import { CreateUserPayload, UpdateUserPayload } from "./user.interface.js";
 import { AppError } from "../../utils/AppError.js";
 
-const slugify = (value: string) =>
-  value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)+/g, "");
-
-const buildShopSlug = async (name: string, email: string) => {
-  const base = slugify(name) || slugify(email.split("@")[0] || "shop") || "shop";
-  let slug = base;
-  let n = 1;
-  while (await prisma.providerShop.findUnique({ where: { slug }, select: { id: true } })) {
-    slug = `${base}-${n++}`;
-  }
-  return slug;
-};
-
 const createUserIntoDB = async (payload: CreateUserPayload) => {
   const { name, email, password, role, profilePhoto, phone, bio } = payload;
 
@@ -43,7 +26,7 @@ const createUserIntoDB = async (payload: CreateUserPayload) => {
   }
 
   const createdUser = await prisma.$transaction(async (tx) => {
-    const user = await tx.user.create({
+    return tx.user.create({
       data: {
         name,
         email,
@@ -64,20 +47,6 @@ const createUserIntoDB = async (payload: CreateUserPayload) => {
         profile: true,
       },
     });
-
-    if (role === "PROVIDER") {
-      const slug = await buildShopSlug(name, email);
-      await tx.providerShop.create({
-        data: {
-          providerId: user.id,
-          slug,
-          name: name.trim() || "My Rental Shop",
-          settings: {},
-        },
-      });
-    }
-
-    return user;
   });
 
   return createdUser;
