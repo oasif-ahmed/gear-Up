@@ -265,9 +265,41 @@ const cancelRentalOrder = async (id: string, customerId: string) => {
   return updatedOrder;
 };
 
+const deleteCancelledRentalOrder = async (id: string, customerId: string) => {
+  if (!id) {
+    throw new AppError("Rental order id is required!", 400);
+  }
+
+  const order = await prisma.rentalOrder.findUnique({
+    where: { id },
+    select: { id: true, customerId: true, status: true },
+  });
+
+  if (!order) {
+    throw new AppError("Rental order not found!", 404);
+  }
+
+  if (order.customerId !== customerId) {
+    throw new AppError("Unauthorized! This is not your rental order.", 403);
+  }
+
+  if (order.status !== RentalStatus.CANCELLED) {
+    throw new AppError("Only cancelled orders can be deleted!", 400);
+  }
+
+  await prisma.$transaction([
+    prisma.payment.deleteMany({ where: { rentalOrderId: order.id } }),
+    prisma.rentalOrderItem.deleteMany({ where: { rentalOrderId: order.id } }),
+    prisma.rentalOrder.delete({ where: { id: order.id } }),
+  ]);
+
+  return { id: order.id };
+};
+
 export const rentalOrderService = {
   createRentalOrder,
   getMyRentalOrders,
   getRentalOrderById,
   cancelRentalOrder,
+  deleteCancelledRentalOrder,
 };

@@ -13,4 +13,6 @@ router.get("/rentals/:id", auth(Role.CUSTOMER), rentalOrderController.getRentalO
 
 router.patch("/rentals/:id/cancel", auth(Role.CUSTOMER), rentalOrderController.cancelRentalOrder);
 
+router.delete("/rentals/:id", auth(Role.CUSTOMER), rentalOrderController.deleteCancelledRentalOrder);
+
 export const rentalOrderRoute = router;
